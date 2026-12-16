@@ -104,7 +104,7 @@
       pointer-events: auto;
     }
 
-    /* Thanh cuộn tinh gọn cho slide nhiều nội dung (Bảng so sánh / Q&A) */
+    /* Thanh cuộn tinh gọn cho slide nhiều nội dung */
     .custom-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -135,21 +135,6 @@
     }
     .editorial-table tr:last-child td {
       border-bottom: none;
-    }
-
-    /* Accordion Q&A */
-    .qa-answer {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-      opacity: 0;
-    }
-    .qa-item.open .qa-answer {
-      max-height: 260px;
-      opacity: 1;
-    }
-    .qa-item.open .qa-chevron {
-      transform: rotate(180deg);
     }
 
     @keyframes pulseDot {
@@ -230,18 +215,18 @@
     </div>
   </header>
 
-  <!-- NHÃN TRẠNG THÁI 3D TRỰC QUAN (GÓC DƯỚI TRÁI TRÊN THANH ĐIỀU HƯỚNG) -->
+  <!-- NHÃN TRẠNG THÁI 3D TRỰC QUAN -->
   <div id="sim-status-banner" class="fixed bottom-16 left-4 sm:left-8 z-20 pointer-events-none transition-all duration-300">
     <div class="glass-pill px-3.5 py-2 rounded-2xl flex items-center gap-2.5 max-w-md">
       <span id="sim-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0"></span>
       <div class="text-xs leading-snug">
         <span id="sim-status-title" class="font-semibold text-slate-900">X.25 (Hop-by-hop):</span>
-        <span id="sim-status-desc" class="text-slate-600">Gói tin dừng tại DCE, kiểm tra CRC &amp; bắn ACK ngược trước khi đi tiếp.</span>
+        <span id="sim-status-desc" class="text-slate-600">Gói tin dừng tại DCE, kiểm tra CRC &amp; bắn ACK ngược trước khi đi tiếp (lỗi sẽ hủy &amp; gửi REJ).</span>
       </div>
     </div>
   </div>
 
-  <!-- KHUNG HIỂN THỊ NỘI DUNG 11 SLIDES -->
+  <!-- KHUNG HIỂN THỊ NỘI DUNG 10 SLIDES -->
   <main id="slide-stage" class="slide-layer"></main>
 
   <!-- THANH ĐIỀU HƯỚNG SLIDE DƯỚI ĐÁY -->
@@ -571,7 +556,7 @@
                 <div class="font-mono-tech text-xs font-bold text-blue-700 mb-1.5">LỚP BẢO VỆ 1 • TẦNG 2 (LAPB)</div>
                 <h3 class="font-bold text-base text-slate-900 mb-2">Kiểm tra CRC &amp; Go-Back-N</h3>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Mọi khung tin truyền giữa DTE–DCE và giữa các nút kế cận đều được tính mã <b>CRC</b>. Phát hiện lỗi bit sẽ kích hoạt cơ chế <b>Go-Back-N</b> yêu cầu truyền lại ngay.
+                  Mọi khung tin truyền giữa DTE–DCE và giữa các nút kế cận đều được tính mã <b>CRC</b>. Phát hiện lỗi bit sẽ hủy khung và gửi <b>REJ</b> (Go-Back-N) yêu cầu truyền lại ngay.
                 </p>
               </div>
 
@@ -650,7 +635,6 @@
         cameraPreset: { x: 0, y: 1.45, z: 8.8 },
         render: () => `
           <div class="w-full h-full flex flex-col justify-between">
-            <!-- Bố cục Editorial Minimalist lấy cảm hứng trực tiếp từ slide mẫu -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
               <div class="lg:col-span-6 interactive-zone">
                 <span class="font-mono-tech text-xs font-semibold uppercase tracking-widest text-emerald-600">07 • Nguyên lý Frame Relay</span>
@@ -855,14 +839,12 @@
     const tocList = document.getElementById('toc-list');
 
     function initNavigationUI() {
-      // Tạo các chấm tiến trình
       progressDots.innerHTML = SLIDES.map((s, i) => `
         <button onclick="goToSlide(${i})" title="Slide ${s.id}: ${s.shortTitle}"
           class="dot-btn h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-slate-900' : 'w-2 bg-slate-300 hover:bg-slate-500'}">
         </button>
       `).join('');
 
-      // Tạo danh sách Mục lục nhanh
       tocList.innerHTML = SLIDES.map((s, i) => `
         <button onclick="goToSlide(${i}); toggleTocModal();"
           class="flex items-center gap-3 p-2.5 rounded-xl text-left hover:bg-slate-900 hover:text-white transition-all group border border-slate-200/70 bg-white/70">
@@ -885,12 +867,10 @@
         slideStage.style.transform = 'translateY(0)';
       }, 140);
 
-      // Cập nhật bộ đếm & nút điều hướng
       slideCounter.textContent = `${String(slide.id).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}`;
       btnPrev.disabled = currentSlideIndex === 0;
       btnNext.disabled = currentSlideIndex === SLIDES.length - 1;
 
-      // Cập nhật chấm tiến trình
       document.querySelectorAll('.dot-btn').forEach((dot, idx) => {
         if (idx === currentSlideIndex) {
           dot.className = 'dot-btn h-2 w-6 rounded-full transition-all duration-300 bg-slate-900';
@@ -899,7 +879,6 @@
         }
       });
 
-      // Tự động đồng bộ chế độ mô phỏng 3D và góc nhìn camera theo ngữ cảnh slide
       if (slide.simMode && slide.simMode !== simMode) {
         setSimMode(slide.simMode, true);
       }
@@ -950,7 +929,6 @@
       }
     }
 
-    // Điều khiển bàn phím (Mũi tên, Space, Phím H ẩn chữ, Phím Mục lục)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         if (document.activeElement.tagName !== 'BUTTON') {
@@ -978,7 +956,6 @@
     let dropParticles = [];
     let forceNextError = false;
 
-    // Biến điều khiển xoay camera bằng chuột / chạm
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
     let cameraAngle = { theta: 0, phi: 0.16 };
@@ -997,10 +974,10 @@
         btnX25.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 bg-slate-900 text-white shadow-sm';
         btnFR.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0';
-        statusTitle.textContent = 'X.25 (Store-and-Forward):';
+        statusTitle.textContent = 'X.25 (Hop-by-hop):';
         statusDesc.textContent = isCongested
           ? 'Mạng tải cao: X.25 dùng cửa sổ trượt kìm tốc độ phát & kiểm tra từng chặng.'
-          : 'Gói tin dừng tại DCE, kiểm tra CRC & bắn tín hiệu ACK ngược rồi mới đi tiếp.';
+          : 'Gói tin dừng tại DCE kiểm tra CRC & bắn ACK vàng (lỗi sẽ hủy & bắn REJ đỏ bắt DTE gửi lại).';
       } else {
         btnFR.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 bg-emerald-700 text-white shadow-sm';
         btnX25.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
@@ -1010,13 +987,12 @@
         statusTitle.textContent = 'Frame Relay (LAPF Core):';
         statusDesc.textContent = isCongested
           ? 'CẢNH BÁO NGHẼN: Bật bit FECN/BECN và hủy bỏ (Drop) khung gắn cờ DE = 1!'
-          : 'Khung tin bay xuyên qua lăng kính siêu tốc; phát hiện lỗi FCS là hủy bỏ ngay.';
+          : 'Khung tin bay xuyên qua lăng kính siêu tốc; phát hiện lỗi FCS là hủy bỏ im lặng ngay.';
       }
     }
 
     function triggerErrorPacket() {
       forceNextError = true;
-      // Tạo ngay một gói lỗi xuất phát từ đầu vào bên trái
       spawnPacket(true);
     }
 
@@ -1034,7 +1010,6 @@
       setSimMode(simMode, true);
     }
 
-    // Tạo texture môi trường phản chiếu pha lê bằng Canvas nội bộ (không cần ảnh ngoài)
     function createStudioEnvTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -1049,7 +1024,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 512, 256);
 
-      // Các dải sáng studio tạo hiệu ứng lăng kính pha lê
       ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.fillRect(40, 20, 90, 60);
       ctx.fillStyle = 'rgba(59, 130, 246, 0.35)';
@@ -1085,7 +1059,6 @@
       const envTex = createStudioEnvTexture();
       scene.environment = envTex;
 
-      // Hệ thống chiếu sáng Studio
       const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
       scene.add(ambientLight);
 
@@ -1106,7 +1079,6 @@
       prismGlowLight.position.set(0, -0.3, 0);
       scene.add(prismGlowLight);
 
-      // Mặt sàn nhận bóng đổ mềm mại
       const floorGeo = new THREE.PlaneGeometry(40, 40);
       const floorMat = new THREE.ShadowMaterial({ opacity: 0.08 });
       const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -1115,7 +1087,6 @@
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Vòng tròn định vị tinh tế dưới chân trụ
       const ringGeo = new THREE.RingGeometry(1.15, 1.2, 64);
       const ringMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide });
       pedestalRing = new THREE.Mesh(ringGeo, ringMat);
@@ -1128,7 +1099,6 @@
       prismGroup.position.set(0, -0.35, 0);
       scene.add(prismGroup);
 
-      // Khối đa diện bát giác cắt vát kiểu pha lê
       const crystalGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.95, 8, 1);
       const crystalMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
@@ -1148,19 +1118,16 @@
       prismMesh.castShadow = true;
       prismGroup.add(prismMesh);
 
-      // Viền cạnh sắc nét cho khối lăng kính
       const edgesGeo = new THREE.EdgesGeometry(crystalGeo);
       const edgesMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 });
       prismWireframe = new THREE.LineSegments(edgesGeo, edgesMat);
       prismMesh.add(prismWireframe);
 
-      // Lõi phát sáng bên trong lăng kính
       const coreGeo = new THREE.OctahedronGeometry(0.32, 0);
       const coreMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.35 });
       const coreMesh = new THREE.Mesh(coreGeo, coreMat);
       prismMesh.add(coreMesh);
 
-      // Trụ đỡ kim loại thanh mảnh bên dưới lăng kính
       const stemGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.2, 16);
       const stemMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.25 });
       const stemMesh = new THREE.Mesh(stemGeo, stemMat);
@@ -1177,7 +1144,6 @@
 
       // 2. CÁC ỐNG DẪN THỦY TINH MỜ CONG TỪ DTE (TRÁI) XUYÊN QUA DCE TỚI ĐÍCH (PHẢI)
       const branchPoints = [
-        // Nhánh 1: Rẽ lên trên bên phải
         [
           new THREE.Vector3(-8.5, -0.55, 0.2),
           new THREE.Vector3(-4.0, -0.45, 0.1),
@@ -1185,7 +1151,6 @@
           new THREE.Vector3(3.5, 0.15, -0.45),
           new THREE.Vector3(8.5, 0.55, -0.8)
         ],
-        // Nhánh 2: Đi thẳng giữa
         [
           new THREE.Vector3(-8.5, -0.55, 0.2),
           new THREE.Vector3(-4.0, -0.45, 0.1),
@@ -1193,7 +1158,6 @@
           new THREE.Vector3(3.8, -0.25, 0.15),
           new THREE.Vector3(8.5, -0.15, 0.3)
         ],
-        // Nhánh 3: Rẽ xuống dưới bên phải
         [
           new THREE.Vector3(-8.5, -0.55, 0.2),
           new THREE.Vector3(-4.0, -0.45, 0.1),
@@ -1213,7 +1177,7 @@
         ior: 1.4
       });
 
-      branchPoints.forEach((pts, idx) => {
+      branchPoints.forEach((pts) => {
         const curve = new THREE.CatmullRomCurve3(pts);
         curves.push(curve);
 
@@ -1222,260 +1186,8 @@
         scene.add(tubeMesh);
       });
 
-      // Cổng phát DTE bên trái (tượng trưng thiết bị đầu cuối nguồn)
+      // Cổng phát DTE bên trái
       const dteGeo = new THREE.BoxGeometry(0.45, 0.9, 0.7);
       const dteMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 });
       const dteBox = new THREE.Mesh(dteGeo, dteMat);
-      dteBox.position.set(-7.6, -0.53, 0.18);
-      dteBox.castShadow = true;
-      scene.add(dteBox);
-
-      // Sự kiện tương tác chuột & cảm ứng để xoay lăng kính 3D
-      container.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        prevMouse = { x: e.clientX, y: e.clientY };
-      });
-      window.addEventListener('mouseup', () => { isDragging = false; });
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - prevMouse.x;
-        const dy = e.clientY - prevMouse.y;
-        prevMouse = { x: e.clientX, y: e.clientY };
-        cameraAngle.theta -= dx * 0.006;
-        cameraAngle.phi = Math.max(0.05, Math.min(0.85, cameraAngle.phi + dy * 0.005));
-      });
-
-      container.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          isDragging = true;
-          prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        }
-      }, { passive: true });
-      window.addEventListener('touchend', () => { isDragging = false; });
-      window.addEventListener('touchmove', (e) => {
-        if (!isDragging || e.touches.length !== 1) return;
-        const dx = e.touches[0].clientX - prevMouse.x;
-        const dy = e.touches[0].clientY - prevMouse.y;
-        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        cameraAngle.theta -= dx * 0.007;
-        cameraAngle.phi = Math.max(0.05, Math.min(0.85, cameraAngle.phi + dy * 0.006));
-      }, { passive: true });
-
-      window.addEventListener('resize', onWindowResize);
-    }
-
-    function onWindowResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    }
-
-    // Tạo viên nang gói tin / khung dữ liệu chạy trong ống
-    function spawnPacket(isError = false) {
-      if (curves.length === 0) return;
-      const curveIdx = Math.floor(Math.random() * curves.length);
-      const curve = curves[curveIdx];
-
-      // Màu sắc: Xanh dương hoặc Xanh lá cho gói hợp lệ; Đỏ cam cho gói lỗi hoặc gói DE=1 khi nghẽn
-      const isDeDropCandidate = !isError && simMode === 'fr' && isCongested && Math.random() < 0.45;
-      let colorHex = Math.random() > 0.5 ? 0x2563eb : 0x059669;
-      if (isError || isDeDropCandidate) {
-        colorHex = 0xdc2626;
-      }
-
-      const geo = new THREE.CylinderGeometry(0.052, 0.052, 0.34, 12);
-      geo.rotateZ(Math.PI / 2);
-      const mat = new THREE.MeshStandardMaterial({
-        color: colorHex,
-        emissive: colorHex,
-        emissiveIntensity: 0.55,
-        roughness: 0.2
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      scene.add(mesh);
-
-      packets.push({
-        mesh,
-        curve,
-        t: 0.04,
-        isError: isError || isDeDropCandidate,
-        state: 'moving_in', // 'moving_in', 'processing_x25', 'moving_out'
-        waitTimer: 0,
-        ackSent: false
-      });
-    }
-
-    // Tạo xung xác nhận ACK bắn ngược từ DCE về DTE (trong chế độ X.25)
-    function spawnAckPulse(curve) {
-      const geo = new THREE.SphereGeometry(0.065, 12, 12);
-      const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-      const mesh = new THREE.Mesh(geo, mat);
-      scene.add(mesh);
-      ackPulses.push({ mesh, curve, t: 0.5 });
-    }
-
-    // Hiệu ứng vỡ tan biến khi Frame Relay hủy bỏ (Drop) khung lỗi hoặc nghẽn
-    function spawnDropEffect(pos) {
-      for (let i = 0; i < 10; i++) {
-        const geo = new THREE.SphereGeometry(0.035, 8, 8);
-        const mat = new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 1 });
-        const p = new THREE.Mesh(geo, mat);
-        p.position.copy(pos);
-        scene.add(p);
-        dropParticles.push({
-          mesh: p,
-          vel: new THREE.Vector3(
-            (Math.random() - 0.5) * 0.08,
-            Math.random() * 0.08 + 0.02,
-            (Math.random() - 0.5) * 0.08
-          ),
-          life: 1.0
-        });
-      }
-    }
-
-    let spawnClock = 0;
-    const clock = new THREE.Clock();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-
-      // Xoay nhẹ khối lăng kính pha lê DCE
-      if (prismMesh) {
-        prismMesh.rotation.y += dt * (simMode === 'fr' ? 0.55 : 0.25);
-      }
-
-      // Sinh gói tin định kỳ
-      spawnClock += dt;
-      const spawnInterval = simMode === 'fr' ? (isCongested ? 0.35 : 0.55) : 1.15;
-      if (spawnClock >= spawnInterval) {
-        spawnClock = 0;
-        const autoError = Math.random() < 0.16;
-        spawnPacket(autoError);
-      }
-
-      // Cập nhật chuyển động của các gói tin
-      for (let i = packets.length - 1; i >= 0; i--) {
-        const pkt = packets[i];
-
-        if (pkt.state === 'moving_in') {
-          const speed = simMode === 'fr' ? 0.48 : 0.28;
-          pkt.t += dt * speed;
-
-          // Khi chạm tới tâm lăng kính DCE (t ≈ 0.5)
-          if (pkt.t >= 0.49) {
-            pkt.t = 0.5;
-            if (simMode === 'x25') {
-              // X.25: Dừng lại lưu đệm, kiểm tra CRC và bắn ACK ngược
-              pkt.state = 'processing_x25';
-              pkt.waitTimer = 0.65;
-              prismGlowLight.color.setHex(pkt.isError ? 0xdc2626 : 0xf59e0b);
-              prismGlowLight.intensity = 2.2;
-              if (!pkt.ackSent) {
-                spawnAckPulse(pkt.curve);
-                pkt.ackSent = true;
-              }
-            } else {
-              // Frame Relay: Kiểm tra FCS tức thì — lỗi/nghẽn thì Drop ngay, hợp lệ thì bay thẳng
-              if (pkt.isError) {
-                const pos = pkt.curve.getPointAt(0.5);
-                spawnDropEffect(pos);
-                prismGlowLight.color.setHex(0xdc2626);
-                prismGlowLight.intensity = 2.4;
-                scene.remove(pkt.mesh);
-                packets.splice(i, 1);
-                continue;
-              } else {
-                pkt.state = 'moving_out';
-                prismGlowLight.color.setHex(isCongested ? 0xf59e0b : 0x10b981);
-                prismGlowLight.intensity = 1.6;
-              }
-            }
-          }
-        } else if (pkt.state === 'processing_x25') {
-          pkt.waitTimer -= dt;
-          if (pkt.waitTimer <= 0) {
-            // X.25 sửa xong lỗi qua ARQ (đổi sang màu xanh hợp lệ) rồi mới đẩy tiếp
-            if (pkt.isError) {
-              pkt.isError = false;
-              pkt.mesh.material.color.setHex(0x059669);
-              pkt.mesh.material.emissive.setHex(0x059669);
-            }
-            pkt.state = 'moving_out';
-            prismGlowLight.color.setHex(0x3b82f6);
-            prismGlowLight.intensity = 0.9;
-          }
-        } else if (pkt.state === 'moving_out') {
-          const speed = simMode === 'fr' ? 0.52 : 0.28;
-          pkt.t += dt * speed;
-          if (pkt.t >= 0.98) {
-            scene.remove(pkt.mesh);
-            packets.splice(i, 1);
-            continue;
-          }
-        }
-
-        // Cập nhật vị trí và hướng tiếp tuyến trên đường cong
-        const pos = pkt.curve.getPointAt(pkt.t);
-        const tangent = pkt.curve.getTangentAt(pkt.t);
-        pkt.mesh.position.copy(pos);
-        pkt.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), tangent.normalize());
-      }
-
-      // Cập nhật xung ACK chạy ngược về DTE (X.25)
-      for (let i = ackPulses.length - 1; i >= 0; i--) {
-        const ack = ackPulses[i];
-        ack.t -= dt * 0.55;
-        if (ack.t <= 0.05) {
-          scene.remove(ack.mesh);
-          ackPulses.splice(i, 1);
-          continue;
-        }
-        ack.mesh.position.copy(ack.curve.getPointAt(ack.t));
-      }
-
-      // Cập nhật hạt vỡ khi Frame Relay Drop khung lỗi
-      for (let i = dropParticles.length - 1; i >= 0; i--) {
-        const dp = dropParticles[i];
-        dp.life -= dt * 2.2;
-        if (dp.life <= 0) {
-          scene.remove(dp.mesh);
-          dropParticles.splice(i, 1);
-          continue;
-        }
-        dp.mesh.position.add(dp.vel);
-        dp.vel.y -= dt * 0.18;
-        dp.mesh.material.opacity = dp.life;
-      }
-
-      // Giảm dần cường độ đèn lõi lăng kính
-      if (prismGlowLight) {
-        prismGlowLight.intensity = THREE.MathUtils.lerp(prismGlowLight.intensity, 0.75, dt * 3);
-      }
-
-      // Chuyển động camera mượt mà theo góc kéo chuột hoặc preset từng slide
-      if (!isDragging) {
-        cameraAngle.theta = THREE.MathUtils.lerp(cameraAngle.theta, window.targetCameraPos.x * 0.14, dt * 2.5);
-        cameraAngle.phi = THREE.MathUtils.lerp(cameraAngle.phi, window.targetCameraPos.y * 0.11, dt * 2.5);
-        cameraRadius = THREE.MathUtils.lerp(cameraRadius, window.targetCameraPos.z, dt * 2.5);
-      }
-
-      camera.position.x = cameraRadius * Math.sin(cameraAngle.theta) * Math.cos(cameraAngle.phi);
-      camera.position.y = cameraRadius * Math.sin(cameraAngle.phi) + 0.2;
-      camera.position.z = cameraRadius * Math.cos(cameraAngle.theta) * Math.cos(cameraAngle.phi);
-      camera.lookAt(0, -0.35, 0);
-
-      renderer.render(scene, camera);
-    }
-
-    // Khởi chạy ứng dụng sau khi tải xong trang
-    window.onload = function () {
-      initNavigationUI();
-      initThreeJS();
-      renderCurrentSlide();
-      animate();
-    };
-  </script>
-</body>
-</html>
+      dteBox.position.set(-7.6, -0.53,
